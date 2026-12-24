@@ -13,7 +13,8 @@
  */
 #include "M5TimerCAM.h"
 
-void setup() {
+void setup()
+{
     TimerCAM.begin();
 
     if (!TimerCAM.Camera.begin()) {
@@ -32,7 +33,8 @@ void setup() {
     TimerCAM.Camera.sensor->set_hmirror(TimerCAM.Camera.sensor, 0);
 }
 
-void loop() {
+void loop()
+{
     if (TimerCAM.Camera.get()) {
         Serial.printf("pic size: %d\n", TimerCAM.Camera.fb->len);
         TimerCAM.Camera.free();

@@ -3,7 +3,8 @@
 #include <time.h>
 
 CRtspSession::CRtspSession(WiFiClient& aClient, CStreamer* aStreamer)
-    : LinkedListElement(aStreamer->getClientsListHead()), m_Client(aClient), m_Streamer(aStreamer) {
+    : LinkedListElement(aStreamer->getClientsListHead()), m_Client(aClient), m_Streamer(aStreamer)
+{
     printf("Creating RTSP session\n");
     Init();
 
@@ -21,12 +22,14 @@ CRtspSession::CRtspSession(WiFiClient& aClient, CStreamer* aStreamer)
     m_RtcpClientPort = 0;
 };
 
-CRtspSession::~CRtspSession() {
+CRtspSession::~CRtspSession()
+{
     m_Streamer->ReleaseUdpTransport();
     closesocket(m_RtspClient);
 };
 
-void CRtspSession::Init() {
+void CRtspSession::Init()
+{
     m_RtspCmdType = RTSP_UNKNOWN;
     memset(m_URLPreSuffix, 0x00, sizeof(m_URLPreSuffix));
     memset(m_URLSuffix, 0x00, sizeof(m_URLSuffix));
@@ -35,7 +38,8 @@ void CRtspSession::Init() {
     m_ContentLength = 0;
 };
 
-bool CRtspSession::ParseRtspRequest(char const* aRequest, unsigned aRequestSize) {
+bool CRtspSession::ParseRtspRequest(char const* aRequest, unsigned aRequestSize)
+{
     char CmdName[RTSP_PARAM_STRING_MAX];
     static char CurRequest[RTSP_BUFFER_SIZE];  // Note: we assume single
                                                // threaded, this large buf we
@@ -206,7 +210,8 @@ bool CRtspSession::ParseRtspRequest(char const* aRequest, unsigned aRequestSize)
     return true;
 };
 
-RTSP_CMD_TYPES CRtspSession::Handle_RtspRequest(char const* aRequest, unsigned aRequestSize) {
+RTSP_CMD_TYPES CRtspSession::Handle_RtspRequest(char const* aRequest, unsigned aRequestSize)
+{
     if (ParseRtspRequest(aRequest, aRequestSize)) {
         switch (m_RtspCmdType) {
             case RTSP_OPTIONS: {
@@ -232,7 +237,8 @@ RTSP_CMD_TYPES CRtspSession::Handle_RtspRequest(char const* aRequest, unsigned a
     return m_RtspCmdType;
 };
 
-void CRtspSession::Handle_RtspOPTION() {
+void CRtspSession::Handle_RtspOPTION()
+{
     static char Response[1024];  // Note: we assume single threaded, this large
                                  // buf we keep off of the tiny stack
 
@@ -244,7 +250,8 @@ void CRtspSession::Handle_RtspOPTION() {
     socketsend(m_RtspClient, Response, strlen(Response));
 }
 
-void CRtspSession::Handle_RtspDESCRIBE() {
+void CRtspSession::Handle_RtspDESCRIBE()
+{
     static char Response[4096];  // Note: we assume single threaded, this large
                                  // buf we keep off of the tiny stack
     static char SDPBuf[1024];
@@ -302,7 +309,8 @@ void CRtspSession::Handle_RtspDESCRIBE() {
     socketsend(m_RtspClient, Response, strlen(Response));
 }
 
-void CRtspSession::InitTransport(u_short aRtpPort, u_short aRtcpPort) {
+void CRtspSession::InitTransport(u_short aRtpPort, u_short aRtcpPort)
+{
     m_RtpClientPort  = aRtpPort;
     m_RtcpClientPort = aRtcpPort;
 
@@ -312,7 +320,8 @@ void CRtspSession::InitTransport(u_short aRtpPort, u_short aRtcpPort) {
     };
 };
 
-void CRtspSession::Handle_RtspSETUP() {
+void CRtspSession::Handle_RtspSETUP()
+{
     static char Response[1024];
     static char Transport[255];
 
@@ -338,7 +347,8 @@ void CRtspSession::Handle_RtspSETUP() {
     socketsend(m_RtspClient, Response, strlen(Response));
 }
 
-void CRtspSession::Handle_RtspPLAY() {
+void CRtspSession::Handle_RtspPLAY()
+{
     static char Response[1024];
 
     // simulate SETUP server response
@@ -353,21 +363,24 @@ void CRtspSession::Handle_RtspPLAY() {
     socketsend(m_RtspClient, Response, strlen(Response));
 }
 
-char const* CRtspSession::DateHeader() {
+char const* CRtspSession::DateHeader()
+{
     static char buf[200];
     time_t tt = time(NULL);
     strftime(buf, sizeof buf, "Date: %a, %b %d %Y %H:%M:%S GMT", gmtime(&tt));
     return buf;
 }
 
-int CRtspSession::GetStreamID() {
+int CRtspSession::GetStreamID()
+{
     return m_StreamID;
 };
 
 /**
    Read from our socket, parsing commands as possible.
  */
-bool CRtspSession::handleRequests(uint32_t readTimeoutMs) {
+bool CRtspSession::handleRequests(uint32_t readTimeoutMs)
+{
     if (m_stopped) return false;  // Already closed down
 
     static char RecvBuf[RTSP_BUFFER_SIZE];  // Note: we assume single threaded, this

@@ -25,7 +25,8 @@
 WiFiClient wifi;
 HttpClient client = HttpClient(wifi, SERVER);
 
-void setup() {
+void setup()
+{
     TimerCAM.begin();
 
     if (!TimerCAM.Camera.begin()) {
@@ -63,7 +64,8 @@ void setup() {
     Serial.println(WiFi.localIP());
 }
 
-void loop() {
+void loop()
+{
     if (TimerCAM.Camera.get()) {
         Serial.println("making POST request");
 

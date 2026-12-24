@@ -20,7 +20,8 @@ const char* password = "yourpasswd";
 WiFiServer server(80);
 static void jpegStream(WiFiClient* client);
 
-void setup() {
+void setup()
+{
     TimerCAM.begin();
 
     if (!TimerCAM.Camera.begin()) {
@@ -58,7 +59,8 @@ void setup() {
     server.begin();
 }
 
-void loop() {
+void loop()
+{
     WiFiClient client = server.available();  // listen for incoming clients
     if (client) {                            // if you get a client,
         while (client.connected()) {         // loop while the client's connected
@@ -78,7 +80,8 @@ static const char* _STREAM_CONTENT_TYPE = "multipart/x-mixed-replace;boundary=" 
 static const char* _STREAM_BOUNDARY     = "--" PART_BOUNDARY "\r\n";
 static const char* _STREAM_PART         = "Content-Type: image/jpeg\r\nContent-Length: %u\r\n\r\n";
 
-static void jpegStream(WiFiClient* client) {
+static void jpegStream(WiFiClient* client)
+{
     Serial.println("Image stream satrt");
     client->println("HTTP/1.1 200 OK");
     client->printf("Content-Type: %s\r\n", _STREAM_CONTENT_TYPE);

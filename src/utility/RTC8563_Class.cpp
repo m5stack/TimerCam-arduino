@@ -6,39 +6,46 @@
 
 #include <stdlib.h>
 
-tm rtc_datetime_t::get_tm(void) {
+tm rtc_datetime_t::get_tm(void)
+{
     tm t_st = {
         time.seconds, time.minutes, time.hours, date.date, date.month - 1, date.year - 1900, date.weekDay, 0, 0,
     };
     return t_st;
 }
 
-void rtc_datetime_t::set_tm(tm& datetime) {
+void rtc_datetime_t::set_tm(tm& datetime)
+{
     date = rtc_date_t{datetime};
     time = rtc_time_t{datetime};
 }
 
-static std::uint8_t bcd2ToByte(std::uint8_t value) {
+static std::uint8_t bcd2ToByte(std::uint8_t value)
+{
     return ((value >> 4) * 10) + (value & 0x0F);
 }
 
-static std::uint8_t byteToBcd2(std::uint8_t value) {
+static std::uint8_t byteToBcd2(std::uint8_t value)
+{
     std::uint_fast8_t bcdhigh = value / 10;
     return (bcdhigh << 4) | (value - (bcdhigh * 10));
 }
 
-bool RTC8563_Class::begin() {
+bool RTC8563_Class::begin()
+{
     _i2c.begin(&Wire, 12, 14);
     _i2c.writeByte(BM8563_I2C_ADDR, 0x00, 0x00);
     return _i2c.writeByte(BM8563_I2C_ADDR, 0x0E, 0x03);
     ;
 }
 
-bool RTC8563_Class::getVoltLow(void) {
+bool RTC8563_Class::getVoltLow(void)
+{
     return _i2c.readByte(BM8563_I2C_ADDR, 0x02) & 0x80;  // RTCC_VLSEC_MASK
 }
 
-bool RTC8563_Class::getDateTime(rtc_datetime_t* datetime) {
+bool RTC8563_Class::getDateTime(rtc_datetime_t* datetime)
+{
     std::uint8_t buf[7] = {0};
 
     if (!_i2c.readBytes(BM8563_I2C_ADDR, 0x02, buf, 7)) {
@@ -56,7 +63,8 @@ bool RTC8563_Class::getDateTime(rtc_datetime_t* datetime) {
     return true;
 }
 
-bool RTC8563_Class::getTime(rtc_time_t* time) {
+bool RTC8563_Class::getTime(rtc_time_t* time)
+{
     std::uint8_t buf[3] = {0};
 
     if (!_i2c.readBytes(BM8563_I2C_ADDR, 0x02, buf, 3)) {
@@ -69,12 +77,14 @@ bool RTC8563_Class::getTime(rtc_time_t* time) {
     return true;
 }
 
-void RTC8563_Class::setTime(const rtc_time_t& time) {
+void RTC8563_Class::setTime(const rtc_time_t& time)
+{
     std::uint8_t buf[] = {byteToBcd2(time.seconds), byteToBcd2(time.minutes), byteToBcd2(time.hours)};
     _i2c.writeBytes(BM8563_I2C_ADDR, 0x02, buf, sizeof(buf));
 }
 
-bool RTC8563_Class::getDate(rtc_date_t* date) {
+bool RTC8563_Class::getDate(rtc_date_t* date)
+{
     std::uint8_t buf[4] = {0};
 
     if (!_i2c.readBytes(BM8563_I2C_ADDR, 0x05, buf, 4)) {
@@ -88,7 +98,8 @@ bool RTC8563_Class::getDate(rtc_date_t* date) {
     return true;
 }
 
-void RTC8563_Class::setDate(const rtc_date_t& date) {
+void RTC8563_Class::setDate(const rtc_date_t& date)
+{
     std::uint8_t w = date.weekDay;
     if (w > 6 && date.year >= 1900 && ((std::size_t)(date.month - 1)) < 12) {  /// weekDay auto adjust
         int32_t year  = date.year;
@@ -108,7 +119,8 @@ void RTC8563_Class::setDate(const rtc_date_t& date) {
     _i2c.writeBytes(BM8563_I2C_ADDR, 0x05, buf, sizeof(buf));
 }
 
-int RTC8563_Class::setAlarmIRQ(int afterSeconds) {
+int RTC8563_Class::setAlarmIRQ(int afterSeconds)
+{
     std::uint8_t reg_value = _i2c.readByte(BM8563_I2C_ADDR, 0x01) & ~0x0C;
 
     if (afterSeconds < 0) {  // disable timer
@@ -139,7 +151,8 @@ int RTC8563_Class::setAlarmIRQ(int afterSeconds) {
     return afterSeconds * div;
 }
 
-int RTC8563_Class::setAlarmIRQ(const rtc_time_t& time) {
+int RTC8563_Class::setAlarmIRQ(const rtc_time_t& time)
+{
     union {
         std::uint32_t raw = ~0;
         std::uint8_t buf[4];
@@ -167,7 +180,8 @@ int RTC8563_Class::setAlarmIRQ(const rtc_time_t& time) {
     return irq_enable;
 }
 
-int RTC8563_Class::setAlarmIRQ(const rtc_date_t& date, const rtc_time_t& time) {
+int RTC8563_Class::setAlarmIRQ(const rtc_date_t& date, const rtc_time_t& time)
+{
     union {
         std::uint32_t raw = ~0;
         std::uint8_t buf[4];
@@ -206,15 +220,18 @@ int RTC8563_Class::setAlarmIRQ(const rtc_date_t& date, const rtc_time_t& time) {
     return irq_enable;
 }
 
-bool RTC8563_Class::getIRQstatus(void) {
+bool RTC8563_Class::getIRQstatus(void)
+{
     return (0x0C & _i2c.readByte(BM8563_I2C_ADDR, 0x01));
 }
 
-void RTC8563_Class::clearIRQ(void) {
+void RTC8563_Class::clearIRQ(void)
+{
     _i2c.writeBitOff(BM8563_I2C_ADDR, 0x01, 0x0C);
 }
 
-void RTC8563_Class::disableIRQ(void) {
+void RTC8563_Class::disableIRQ(void)
+{
     // disable alerm (bit7:1=disabled)
     std::uint8_t buf[4] = {0x80, 0x80, 0x80, 0x80};
     _i2c.writeBytes(BM8563_I2C_ADDR, 0x09, buf, 4);
@@ -226,7 +243,8 @@ void RTC8563_Class::disableIRQ(void) {
     _i2c.writeByte(BM8563_I2C_ADDR, 0x01, 0x00);
 }
 
-void RTC8563_Class::setSystemTimeFromRtc(struct timezone* tz) {
+void RTC8563_Class::setSystemTimeFromRtc(struct timezone* tz)
+{
 #if !defined(M5UNIFIED_PC_BUILD)
     rtc_datetime_t dt;
     if (getDateTime(&dt)) {

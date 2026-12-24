@@ -8,9 +8,9 @@
 
 namespace m5 {
 class M5TimerCAM {
-   private:
+private:
     /* data */
-   public:
+public:
     void begin(bool enableRTC = false);
     Power_Class Power;
     RTC8563_Class Rtc;

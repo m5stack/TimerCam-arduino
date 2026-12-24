@@ -21,8 +21,8 @@
 #define ADC_FILTER_SAMPLE 64
 
 class Power_Class {
-   private:
-   public:
+private:
+public:
     void begin();
     void powerOff();
     int16_t getBatteryVoltage();

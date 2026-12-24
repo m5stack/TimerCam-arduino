@@ -3,7 +3,8 @@
 
 #include <stdio.h>
 
-CStreamer::CStreamer(u_short width, u_short height) : m_Clients() {
+CStreamer::CStreamer(u_short width, u_short height) : m_Clients()
+{
     printf("Creating TSP streamer\n");
     m_RtpServerPort  = 0;
     m_RtcpServerPort = 0;
@@ -22,7 +23,8 @@ CStreamer::CStreamer(u_short width, u_short height) : m_Clients() {
     m_udpRefCount = 0;
 };
 
-CStreamer::~CStreamer() {
+CStreamer::~CStreamer()
+{
     LinkedListElement *element = m_Clients.m_Next;
     CRtspSession *session      = NULL;
     while (element != &m_Clients) {
@@ -32,14 +34,16 @@ CStreamer::~CStreamer() {
     }
 };
 
-void CStreamer::addSession(WiFiClient &aClient) {
+void CStreamer::addSession(WiFiClient &aClient)
+{
     // printf("CStreamer::addSession\n");
     new CRtspSession(aClient, this);  // our threads RTSP session and state
     // we have it stored in m_Clients
 }
 
 int CStreamer::SendRtpPacket(unsigned const char *jpeg, int jpegLen, int fragmentOffset, BufPtr quant0tbl,
-                             BufPtr quant1tbl) {
+                             BufPtr quant1tbl)
+{
     // printf("CStreamer::SendRtpPacket offset:%d - begin\n", fragmentOffset);
 #define KRtpHeaderSize  12  // size of the RTP header
 #define KJpegHeaderSize 8   // size of the special JPEG payload header
@@ -156,15 +160,18 @@ int CStreamer::SendRtpPacket(unsigned const char *jpeg, int jpegLen, int fragmen
     return isLastFragment ? 0 : fragmentOffset;
 };
 
-u_short CStreamer::GetRtpServerPort() {
+u_short CStreamer::GetRtpServerPort()
+{
     return m_RtpServerPort;
 };
 
-u_short CStreamer::GetRtcpServerPort() {
+u_short CStreamer::GetRtcpServerPort()
+{
     return m_RtcpServerPort;
 };
 
-bool CStreamer::InitUdpTransport(void) {
+bool CStreamer::InitUdpTransport(void)
+{
     if (m_udpRefCount != 0) {
         ++m_udpRefCount;
         return true;
@@ -189,7 +196,8 @@ bool CStreamer::InitUdpTransport(void) {
     return true;
 }
 
-void CStreamer::ReleaseUdpTransport(void) {
+void CStreamer::ReleaseUdpTransport(void)
+{
     --m_udpRefCount;
     if (m_udpRefCount == 0) {
         m_RtpServerPort  = 0;
@@ -205,7 +213,8 @@ void CStreamer::ReleaseUdpTransport(void) {
 /**
    Call handleRequests on all sessions
  */
-bool CStreamer::handleRequests(uint32_t readTimeoutMs) {
+bool CStreamer::handleRequests(uint32_t readTimeoutMs)
+{
     bool retVal                = true;
     LinkedListElement *element = m_Clients.m_Next;
     while (element != &m_Clients) {
@@ -223,7 +232,8 @@ bool CStreamer::handleRequests(uint32_t readTimeoutMs) {
     return retVal;
 }
 
-void CStreamer::streamFrame(unsigned const char *data, uint32_t dataLen, uint32_t curMsec) {
+void CStreamer::streamFrame(unsigned const char *data, uint32_t dataLen, uint32_t curMsec)
+{
     if (m_prevMsec == 0)  // first frame init our timestamp
         m_prevMsec = curMsec;
 
@@ -269,7 +279,8 @@ void CStreamer::streamFrame(unsigned const char *data, uint32_t dataLen, uint32_
 // therefore 4:2:2, with two separate quant tables (0 and 1)
 // SOS da
 // EOI d9 (no need to strip data after this RFC says client will discard)
-bool findJPEGheader(BufPtr *start, uint32_t *len, uint8_t marker) {
+bool findJPEGheader(BufPtr *start, uint32_t *len, uint8_t marker)
+{
     // per https://en.wikipedia.org/wiki/JPEG_File_Interchange_Format
     unsigned const char *bytes = *start;
 
@@ -328,19 +339,20 @@ bool findJPEGheader(BufPtr *start, uint32_t *len, uint8_t marker) {
 // the scan data uses byte stuffing to guarantee anything that starts with 0xff
 // followed by something not zero, is a new section.  Look for that marker and
 // return the ptr pointing there
-void skipScanBytes(BufPtr *start) {
+void skipScanBytes(BufPtr *start)
+{
     BufPtr bytes = *start;
 
     while (true) {  // FIXME, check against length
-        while (*bytes++ != 0xff)
-            ;
+        while (*bytes++ != 0xff);
         if (*bytes++ != 0) {
             *start = bytes - 2;  // back up to the 0xff marker we just found
             return;
         }
     }
 }
-void nextJpegBlock(BufPtr *bytes) {
+void nextJpegBlock(BufPtr *bytes)
+{
     uint32_t len = (*bytes)[0] * 256 + (*bytes)[1];
     // printf("going to next jpeg block %d bytes\n", len);
     *bytes += len;
@@ -349,7 +361,8 @@ void nextJpegBlock(BufPtr *bytes) {
 // When JPEG is stored as a file it is wrapped in a container
 // This function fixes up the provided start ptr to point to the
 // actual JPEG stream data and returns the number of bytes skipped
-bool decodeJPEGfile(BufPtr *start, uint32_t *len, BufPtr *qtable0, BufPtr *qtable1) {
+bool decodeJPEGfile(BufPtr *start, uint32_t *len, BufPtr *qtable0, BufPtr *qtable1)
+{
     // per https://en.wikipedia.org/wiki/JPEG_File_Interchange_Format
     unsigned const char *bytes = *start;
 

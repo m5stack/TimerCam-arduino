@@ -13,11 +13,13 @@
  */
 #include "M5TimerCAM.h"
 
-void setup() {
+void setup()
+{
     TimerCAM.begin();
 }
 
-void loop() {
+void loop()
+{
     for (int16_t i = 0; i < 255; i++) {
         TimerCAM.Power.setLed(i);
         vTaskDelay(pdMS_TO_TICKS(10));

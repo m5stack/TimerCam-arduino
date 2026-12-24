@@ -32,7 +32,8 @@ static camera_config_t camera_config = {
     .sccb_i2c_port = 0,
 };
 
-bool Camera_Class::begin() {
+bool Camera_Class::begin()
+{
     config        = &camera_config;
     esp_err_t err = esp_camera_init(&camera_config);
     if (err != ESP_OK) {
@@ -42,7 +43,8 @@ bool Camera_Class::begin() {
     return true;
 }
 
-bool Camera_Class::deinit() {
+bool Camera_Class::deinit()
+{
     esp_err_t err = esp_camera_deinit();
     if (err != ESP_OK) {
         return false;
@@ -50,7 +52,8 @@ bool Camera_Class::deinit() {
     return true;
 }
 
-bool Camera_Class::get() {
+bool Camera_Class::get()
+{
     fb = esp_camera_fb_get();
     if (!fb) {
         return false;
@@ -58,7 +61,8 @@ bool Camera_Class::get() {
     return true;
 }
 
-bool Camera_Class::free() {
+bool Camera_Class::free()
+{
     if (fb) {
         esp_camera_fb_return(fb);
         return true;

@@ -9,16 +9,18 @@
 typedef unsigned const char *BufPtr;
 
 class CStreamer {
-   public:
+public:
     CStreamer(u_short width, u_short height);
     virtual ~CStreamer();
 
     void addSession(WiFiClient &aClient);
-    LinkedListElement *getClientsListHead() {
+    LinkedListElement *getClientsListHead()
+    {
         return &m_Clients;
     }
 
-    int anySessions() {
+    int anySessions()
+    {
         return m_Clients.NotEmpty();
     }
 
@@ -31,10 +33,10 @@ class CStreamer {
     bool InitUdpTransport(void);
     void ReleaseUdpTransport(void);
 
-   protected:
+protected:
     void streamFrame(unsigned const char *data, uint32_t dataLen, uint32_t curMsec);
 
-   private:
+private:
     int SendRtpPacket(unsigned const char *jpeg, int jpegLen, int fragmentOffset, BufPtr quant0tbl = NULL,
                       BufPtr quant1tbl = NULL);  // returns new fragmentOffset
                                                  // or 0 if finished with frame

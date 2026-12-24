@@ -12,7 +12,7 @@ enum RTSP_CMD_TYPES { RTSP_OPTIONS, RTSP_DESCRIBE, RTSP_SETUP, RTSP_PLAY, RTSP_T
 #define MAX_HOSTNAME_LEN      256
 
 class CRtspSession : public LinkedListElement {
-   public:
+public:
     CRtspSession(WiFiClient& aRtspClient, CStreamer* aStreamer);
     ~CRtspSession();
 
@@ -31,18 +31,21 @@ class CRtspSession : public LinkedListElement {
 
     void InitTransport(u_short aRtpPort, u_short aRtcpPort);
 
-    bool isTcpTransport() {
+    bool isTcpTransport()
+    {
         return m_TcpTransport;
     }
-    SOCKET& getClient() {
+    SOCKET& getClient()
+    {
         return m_RtspClient;
     }
 
-    uint16_t getRtpClientPort() {
+    uint16_t getRtpClientPort()
+    {
         return m_RtpClientPort;
     }
 
-   private:
+private:
     void Init();
     bool ParseRtspRequest(char const* aRequest, unsigned aRequestSize);
     char const* DateHeader();

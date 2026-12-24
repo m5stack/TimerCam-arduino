@@ -14,7 +14,8 @@
 
 #include "M5TimerCAM.h"
 
-void led_breathe(int ms) {
+void led_breathe(int ms)
+{
     for (int16_t i = 0; i < 255; i++) {
         TimerCAM.Power.setLed(i);
         vTaskDelay(pdMS_TO_TICKS(ms));
@@ -26,7 +27,8 @@ void led_breathe(int ms) {
     }
 }
 
-void setup() {
+void setup()
+{
     TimerCAM.begin(true);
     Serial.println("Wake up!!!");
     led_breathe(10);
@@ -34,5 +36,6 @@ void setup() {
     TimerCAM.Power.timerSleep(5);
 }
 
-void loop() {
+void loop()
+{
 }

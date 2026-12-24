@@ -23,9 +23,10 @@
 class TimerCamRTSP : public CStreamer {
     Camera_Class &_camera;
 
-   public:
-    TimerCamRTSP(Camera_Class &camera, int width, int height) : CStreamer(width, height), _camera(camera){};
-    virtual void streamImage(uint32_t curMsec) {
+public:
+    TimerCamRTSP(Camera_Class &camera, int width, int height) : CStreamer(width, height), _camera(camera) {};
+    virtual void streamImage(uint32_t curMsec)
+    {
         if (_camera.get()) {
             streamFrame(_camera.fb->buf, _camera.fb->len, millis());
             _camera.free();
@@ -36,7 +37,8 @@ class TimerCamRTSP : public CStreamer {
 TimerCamRTSP *streamer;
 WiFiServer server(8554);
 
-void setup() {
+void setup()
+{
     TimerCAM.begin();
 
     if (!TimerCAM.Camera.begin()) {
@@ -89,7 +91,8 @@ void setup() {
     server.begin();
 }
 
-void loop() {
+void loop()
+{
     uint32_t msecPerFrame     = 100;
     static uint32_t lastimage = millis();
 

@@ -20,7 +20,8 @@ typedef uint16_t IPPORT;      // on linux use network byte order
 
 #define NULLSOCKET NULL
 
-inline void closesocket(SOCKET s) {
+inline void closesocket(SOCKET s)
+{
     printf("closing TCP socket\n");
 
     if (s) {
@@ -31,12 +32,14 @@ inline void closesocket(SOCKET s) {
 
 #define getRandom() random(65536)
 
-inline void socketpeeraddr(SOCKET s, IPADDRESS *addr, IPPORT *port) {
+inline void socketpeeraddr(SOCKET s, IPADDRESS *addr, IPPORT *port)
+{
     *addr = s->remoteIP();
     *port = s->remotePort();
 }
 
-inline void udpsocketclose(UDPSOCKET s) {
+inline void udpsocketclose(UDPSOCKET s)
+{
     printf("closing UDP socket\n");
     if (s) {
         s->stop();
@@ -44,7 +47,8 @@ inline void udpsocketclose(UDPSOCKET s) {
     }
 }
 
-inline UDPSOCKET udpsocketcreate(unsigned short portNum) {
+inline UDPSOCKET udpsocketcreate(unsigned short portNum)
+{
     UDPSOCKET s = new WiFiUDP();
 
     if (!s->begin(portNum)) {
@@ -57,11 +61,13 @@ inline UDPSOCKET udpsocketcreate(unsigned short portNum) {
 }
 
 // TCP sending
-inline ssize_t socketsend(SOCKET sockfd, const void *buf, size_t len) {
+inline ssize_t socketsend(SOCKET sockfd, const void *buf, size_t len)
+{
     return sockfd->write((uint8_t *)buf, len);
 }
 
-inline ssize_t udpsocketsend(UDPSOCKET sockfd, const void *buf, size_t len, IPADDRESS destaddr, IPPORT destport) {
+inline ssize_t udpsocketsend(UDPSOCKET sockfd, const void *buf, size_t len, IPADDRESS destaddr, IPPORT destport)
+{
     sockfd->beginPacket(destaddr, destport);
     sockfd->write((const uint8_t *)buf, len);
     if (!sockfd->endPacket()) printf("error sending udp packet\n");
@@ -74,7 +80,8 @@ inline ssize_t udpsocketsend(UDPSOCKET sockfd, const void *buf, size_t len, IPAD
 
    Return 0=socket was closed by client, -1=timeout, >0 number of bytes read
  */
-inline int socketread(SOCKET sock, char *buf, size_t buflen, int timeoutmsec) {
+inline int socketread(SOCKET sock, char *buf, size_t buflen, int timeoutmsec)
+{
     if (!sock->connected()) {
         printf("client has closed the socket\n");
         return 0;
